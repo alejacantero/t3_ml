@@ -1,0 +1,69 @@
+{% load static %}<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Calcula el valor aproximado de un terreno a partir de sus metros cuadrados con un modelo de regresión lineal.">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Valor aproximado por m² | Regresión lineal</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f3d3e'/%3E%3Crect x='8' y='8' width='16' height='16' fill='none' stroke='%23f2b84b' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+
+  <header class="encabezado">
+    <p class="marca">Regresión lineal</p>
+  </header>
+
+  <main id="contenido" class="principal">
+    <section class="intro">
+      <h1>¿Cuánto vale tu terreno?</h1>
+      <p>Escribe los metros cuadrados del terreno y el modelo estima un valor aproximado.</p>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-tarjeta">
+      <h2 id="titulo-tarjeta" class="visualmente-oculto">Calculadora de valor</h2>
+
+      <form method="post" action="{% url 'home' %}#resultado" novalidate>
+        {% csrf_token %}
+        <label for="area">Área del terreno (m²)</label>
+        <div class="campo">
+          <input id="area" name="terreno_m2" type="number" inputmode="decimal"
+                 min="1" max="10000" step="any" value="{{ area_texto }}"
+                 placeholder="Ej: 80" required
+                 {% if error %}aria-invalid="true"{% endif %}
+                 aria-describedby="ayuda{% if error %} error{% endif %}">
+          <span class="unidad" aria-hidden="true">m²</span>
+        </div>
+        <p id="ayuda" class="ayuda">Valores entre 1 y 10.000 m².</p>
+        {% if error %}<p id="error" class="error" role="alert">{{ error }}</p>{% endif %}
+
+        <button type="submit">Calcular valor</button>
+      </form>
+
+      <div class="plano" aria-hidden="true">
+        <div class="cuadro" style="width: {{ lado }}px; height: {{ lado }}px;"></div>
+      </div>
+
+      <div id="resultado" role="status">
+        {% if resultado %}
+        <div class="resultado">
+          <p class="resultado-etiqueta">Valor aproximado para <strong>{{ resultado.area }} m²</strong></p>
+          <p class="resultado-valor">{{ resultado.precio }}</p>
+          <p class="resultado-nota">Es una estimación del modelo, no un avalúo comercial.</p>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p class="pie-nombre">Alejandra Londoño Cantero</p>
+    <ul class="pie-datos">
+      <li>Ficha: <strong>33494620</strong></li>
+      <li>Análisis y Desarrollo de Software</li>
+    </ul>
+  </footer>
+</body>
+</html>
