@@ -1,15 +1,10 @@
-
-# Entorno virtual
+# Ignorar entorno virtual de Python
 .venv/
 venv/
 
-# Archivos de Python
+# Archivos temporales de Python
 __pycache__/
 *.pyc
 
-# Configuración local
-.env
-
-# Archivos de VS Code
-.vscode/
-
+# Archivos de Jupyter
+.ipynb_checkpoints/
