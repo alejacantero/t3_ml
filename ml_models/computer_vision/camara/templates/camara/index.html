@@ -1,0 +1,75 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detector de rostros</title>
+
+    <link rel="stylesheet" href="{% static 'camara/style.css' %}">
+</head>
+
+<body>
+
+    <main class="container">
+
+        <header>
+            <h1>Detector de rostros</h1>
+            <p>Reconocimiento facial mediante OpenCV y Django</p>
+        </header>
+
+        <section class="camera-container">
+
+            <div class="camera-screen">
+
+                <video id="video" autoplay muted playsinline></video>
+
+                <canvas id="canvas"></canvas>
+
+            </div>
+
+            <div class="information">
+
+                <div class="counter">
+                    <span>Rostros detectados</span>
+                    <strong id="contador">0</strong>
+                </div>
+
+                <p id="estado">Cámara desactivada</p>
+
+            </div>
+
+            <div class="buttons">
+
+                <button id="iniciar">
+                    Activar cámara
+                </button>
+
+                <button id="detener" disabled>
+                    Detener cámara
+                </button>
+
+            </div>
+
+            <p class="notice">
+                Permite el acceso a la cámara para comenzar la detección.
+            </p>
+
+            <input type="hidden" id="csrf-token" value="{{ csrf_token }}">
+
+        </section>
+
+        <footer>
+            Proyecto de detección de rostros con Python, Django y OpenCV
+        </footer>
+
+    </main>
+
+    <script src="{% static 'camara/script.js' %}"></script>
+
+</body>
+
+</html>
