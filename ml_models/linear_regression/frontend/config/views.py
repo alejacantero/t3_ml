@@ -54,13 +54,37 @@ def consultar_api(area: float) -> float:
     return float(datos["precio_estimado_cop"])
 
 
+def construir_lote(area=None) -> dict:
+    """Calcula las coordenadas del dibujo (vista aérea de un lote cuadrado
+    equivalente). Se dibuja centrado en un lienzo de 320 x 240."""
+    cx, cy = 160, 124
+    if area is None:
+        lado_px, lado_m, etiqueta = 70, None, "—"
+    else:
+        lado_m = math.sqrt(area)
+        # Escala logarítmica: se nota la diferencia entre 20 m² y 5.000 m²
+        lado_px = round(min(150, 55 + 24 * math.log10(max(area, 1))))
+        etiqueta = formato_numero(area)
+    x, y = cx - lado_px // 2, cy - lado_px // 2
+    return {
+        "x": x, "y": y, "lado": lado_px,
+        "x2": x + lado_px, "y2": y + lado_px,
+        "cx": cx, "cy": cy,
+        "cota_arriba": y - 14, "cota_izq": x - 14,
+        "texto_arriba": y - 20, "texto_izq": x - 20,
+        "medida": f"{formato_numero(round(lado_m, 2))} m" if lado_m else "",
+        "etiqueta": etiqueta,
+    }
+
+
 def home(request):
-    contexto = {"area_texto": "80", "lado": 40}
+    contexto = {"area_texto": "80", "lote": construir_lote(80)}
 
     if request.method == "POST":
         texto = request.POST.get("terreno_m2", "")
         contexto["area_texto"] = texto
         area, error = validar_area(texto)
+        contexto["lote"] = construir_lote(area)
 
         if not error:
             try:
@@ -72,8 +96,6 @@ def home(request):
                         "area": formato_numero(area),
                         "precio": formato_cop(precio),
                     }
-                    # El cuadro del plano crece con los m² (40 a 110 px)
-                    contexto["lado"] = min(110, round(40 + math.sqrt(area) * 4))
             except HTTPError:
                 error = "La API devolvió un error. Revisa los datos e intenta de nuevo."
             except (socket.timeout, TimeoutError):

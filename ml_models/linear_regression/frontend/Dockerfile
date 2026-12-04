@@ -1,14 +1,13 @@
-FROM python: 3.10-slim
+FROM python:3.12-slim
 
-WORKDIR /backend
+WORKDIR /frontend
+ENV PYTHONUNBUFFERED=1
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+RUN python manage.py collectstatic --noinput
 
-#ENTRENA Y GENERA EL ARTEFACTO EN BUILD
-RUN python train.py
-
-EXPOSE 8000
-CMD gunicorn config.wsgi:application --bind 0.0.0.0:$PORT:-8001
+EXPOSE 8001
+CMD ["sh", "-c", "gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8001}"]
